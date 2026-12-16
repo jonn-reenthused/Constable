@@ -1,0 +1,17 @@
+{
+  "id": "constable.grid",
+  "name": "Grid & Snapping",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Pixel grid, configurable tile grid overlay and grid snapping for tools.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      { "id": "grid.toggle", "name": "Show Grid", "menu": "View", "shortcut": "Mod+'", "order": 10 },
+      { "id": "grid.togglePixel", "name": "Show Pixel Grid", "menu": "View", "shortcut": "Mod+Shift+'", "order": 11 },
+      { "id": "grid.toggleSnap", "name": "Snap to Grid", "menu": "View", "shortcut": "Mod+;", "order": 12 },
+      { "id": "grid.settings", "name": "Grid Settings…", "menu": "View", "order": 13 }
+    ]
+  }
+}

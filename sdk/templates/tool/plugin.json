@@ -1,0 +1,23 @@
+{
+  "id": "example.mytool",
+  "name": "My Tool",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Example tool plugin: paints pixels where you drag.",
+  "contributes": {
+    "tools": [
+      {
+        "id": "mytool",
+        "name": "My Tool",
+        "icon": "brush",
+        "shortcut": "M",
+        "group": "1-draw",
+        "order": 100,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 32, "default": 3 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "constable.aseprite",
+  "name": "Aseprite Files",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Read and write Aseprite .ase/.aseprite files (layers, frames, durations, palette).",
+  "author": "Constable",
+  "contributes": {
+    "importers": [
+      { "id": "import.aseprite", "name": "Aseprite", "extensions": ["ase", "aseprite"] }
+    ],
+    "exporters": [
+      { "id": "export.aseprite", "name": "Aseprite", "extensions": ["aseprite", "ase"], "options": [] }
+    ]
+  }
+}

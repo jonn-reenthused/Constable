@@ -1,0 +1,16 @@
+name: constable_script
+description: Constable Lua plugin runtime, manifest/registry and host API bindings.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.0
+dependencies:
+  constable_core:
+  lua_dardo_plus:
+    path: ../../third_party/lua_dardo_plus
+  archive: ^4.0.0
+  image: ^4.5.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

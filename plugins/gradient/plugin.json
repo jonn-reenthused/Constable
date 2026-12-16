@@ -1,0 +1,32 @@
+{
+  "id": "constable.gradient",
+  "name": "Gradient",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Gradient tool: drag to fill with a primary→secondary gradient, optionally dithered to the document palette.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "gradient",
+        "name": "Gradient",
+        "icon": "gradient",
+        "shortcut": "Shift+G",
+        "group": "1-draw",
+        "order": 40,
+        "options": [
+          { "id": "type", "type": "dropdown", "label": "Type", "default": "linear", "options": [
+            { "value": "linear", "label": "Linear" },
+            { "value": "radial", "label": "Radial" }
+          ] },
+          { "id": "dither", "type": "dropdown", "label": "Dither", "default": "none", "options": [
+            { "value": "none", "label": "None" },
+            { "value": "ordered", "label": "Ordered" },
+            { "value": "floyd", "label": "Floyd–Steinberg" }
+          ] }
+        ]
+      }
+    ]
+  }
+}

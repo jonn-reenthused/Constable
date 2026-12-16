@@ -1,0 +1,30 @@
+{
+  "id": "constable.fill",
+  "name": "Flood Fill",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Bucket fill with adjustable tolerance, contiguous or global mode and 4/8-connectivity.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "fill",
+        "name": "Fill",
+        "icon": "fill",
+        "shortcut": "G",
+        "group": "1-draw",
+        "order": 30,
+        "options": [
+          { "id": "tolerance", "type": "slider", "label": "Tolerance", "min": 0, "max": 100, "default": 0, "suffix": "%" },
+          { "id": "contiguous", "type": "toggle", "label": "Contiguous", "default": true },
+          { "id": "diagonal", "type": "toggle", "label": "Diagonal neighbours", "default": false },
+          { "id": "sample", "type": "dropdown", "label": "Sample", "default": "layer", "options": [
+            { "value": "layer", "label": "Current layer" },
+            { "value": "merged", "label": "All visible layers" }
+          ] }
+        ]
+      }
+    ]
+  }
+}

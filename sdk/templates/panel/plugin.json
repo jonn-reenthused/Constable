@@ -1,0 +1,13 @@
+{
+  "id": "example.info",
+  "name": "Document Info",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Example panel plugin: shows document size and a colour count.",
+  "contributes": {
+    "panels": [
+      { "id": "docinfo", "name": "Document Info", "location": "right" }
+    ]
+  }
+}

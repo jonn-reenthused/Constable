@@ -1,0 +1,51 @@
+{
+  "id": "constable.palettes",
+  "name": "Palettes",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Named palette library stored as Aseprite .ase files; load, save, edit and apply palettes; GPL/PAL/HEX/ACT support; presets; palette from image.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      {
+        "id": "palette.load",
+        "name": "Load Palette…",
+        "menu": "Palette",
+        "order": 10
+      },
+      {
+        "id": "palette.save",
+        "name": "Save Palette…",
+        "menu": "Palette",
+        "order": 11
+      },
+      {
+        "id": "palette.preset",
+        "name": "Palette Presets…",
+        "menu": "Palette",
+        "order": 12
+      },
+      {
+        "id": "palette.fromImage",
+        "name": "Palette from Image",
+        "menu": "Palette",
+        "order": 13
+      },
+      {
+        "id": "palette.sort",
+        "name": "Sort Palette by Hue",
+        "menu": "Palette",
+        "order": 14
+      }
+    ],
+    "panels": [
+      {
+        "id": "palettes",
+        "name": "Palettes",
+        "location": "right",
+        "icon": "palette"
+      }
+    ]
+  }
+}

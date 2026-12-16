@@ -1,0 +1,27 @@
+{
+  "id": "constable.eyedropper",
+  "name": "Eyedropper",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Colour picker tool: click or drag to sample a pixel colour.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "picker",
+        "name": "Eyedropper",
+        "icon": "eyedropper",
+        "shortcut": "I",
+        "group": "1-draw",
+        "order": 35,
+        "options": [
+          { "id": "sample", "type": "dropdown", "label": "Sample", "default": "merged", "options": [
+            { "value": "layer", "label": "Current layer" },
+            { "value": "merged", "label": "All layers" }
+          ] }
+        ]
+      }
+    ]
+  }
+}

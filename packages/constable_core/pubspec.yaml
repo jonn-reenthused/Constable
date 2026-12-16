@@ -1,0 +1,13 @@
+name: constable_core
+description: Constable document model, pixel buffers, history, compositing and raster kernels.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.13.0
+dependencies:
+  archive: ^4.0.0
+  image: ^4.5.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

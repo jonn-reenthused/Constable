@@ -1,0 +1,40 @@
+{
+  "id": "constable.spritesheet",
+  "name": "Sprite Sheets",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Export frames as a sprite sheet with JSON metadata, and slice sprite sheets into frames.",
+  "author": "Constable",
+  "contributes": {
+    "exporters": [
+      { "id": "spritesheet.png", "name": "Sprite sheet (PNG)", "extensions": ["png"], "options": [
+        { "id": "layout", "type": "dropdown", "label": "Layout", "default": "horizontal", "options": [
+          { "value": "horizontal", "label": "Horizontal strip" }, { "value": "vertical", "label": "Vertical strip" },
+          { "value": "grid", "label": "Grid" } ] },
+        { "id": "columns", "type": "number", "label": "Columns (grid, 0 = auto)", "min": 0, "max": 256, "default": 0 },
+        { "id": "padding", "type": "number", "label": "Padding", "min": 0, "max": 64, "default": 0 },
+        { "id": "scale", "type": "number", "label": "Scale", "min": 1, "max": 32, "default": 1, "suffix": "x" }
+      ] },
+      { "id": "spritesheet.zip", "name": "Sprite sheet + JSON (ZIP)", "extensions": ["zip"], "options": [
+        { "id": "layout", "type": "dropdown", "label": "Layout", "default": "horizontal", "options": [
+          { "value": "horizontal", "label": "Horizontal strip" }, { "value": "vertical", "label": "Vertical strip" },
+          { "value": "grid", "label": "Grid" } ] },
+        { "id": "columns", "type": "number", "label": "Columns (grid, 0 = auto)", "min": 0, "max": 256, "default": 0 },
+        { "id": "padding", "type": "number", "label": "Padding", "min": 0, "max": 64, "default": 0 },
+        { "id": "scale", "type": "number", "label": "Scale", "min": 1, "max": 32, "default": 1, "suffix": "x" }
+      ] },
+      { "id": "spritesheet.json", "name": "Sprite sheet metadata (JSON)", "extensions": ["json"], "options": [
+        { "id": "layout", "type": "dropdown", "label": "Layout", "default": "horizontal", "options": [
+          { "value": "horizontal", "label": "Horizontal strip" }, { "value": "vertical", "label": "Vertical strip" },
+          { "value": "grid", "label": "Grid" } ] },
+        { "id": "columns", "type": "number", "label": "Columns (grid, 0 = auto)", "min": 0, "max": 256, "default": 0 },
+        { "id": "padding", "type": "number", "label": "Padding", "min": 0, "max": 64, "default": 0 },
+        { "id": "scale", "type": "number", "label": "Scale", "min": 1, "max": 32, "default": 1, "suffix": "x" }
+      ] }
+    ],
+    "commands": [
+      { "id": "spritesheet.import", "name": "Import Sprite Sheet…", "menu": "File", "order": 50 }
+    ]
+  }
+}

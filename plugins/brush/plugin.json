@@ -1,0 +1,53 @@
+{
+  "id": "constable.brush",
+  "name": "Brush",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Pixel brush and eraser with variable sizes, shapes, opacity and pixel-perfect strokes.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "brush",
+        "name": "Brush",
+        "icon": "brush",
+        "shortcut": "B",
+        "group": "1-draw",
+        "order": 10,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 1 },
+          { "id": "shape", "type": "dropdown", "label": "Shape", "default": "square", "options": [
+            { "value": "square", "label": "Square" },
+            { "value": "circle", "label": "Circle" },
+            { "value": "diamond", "label": "Diamond" },
+            { "value": "hline", "label": "Horizontal line" },
+            { "value": "vline", "label": "Vertical line" },
+            { "value": "slash", "label": "Slash" },
+            { "value": "backslash", "label": "Backslash" },
+            { "value": "custom", "label": "Clipboard image" }
+          ] },
+          { "id": "pixelPerfect", "type": "toggle", "label": "Pixel perfect", "default": true },
+          { "id": "opacity", "type": "slider", "label": "Opacity", "min": 1, "max": 100, "default": 100, "suffix": "%" }
+        ]
+      },
+      {
+        "id": "eraser",
+        "name": "Eraser",
+        "icon": "eraser",
+        "shortcut": "E",
+        "group": "1-draw",
+        "order": 20,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 1 },
+          { "id": "shape", "type": "dropdown", "label": "Shape", "default": "square", "options": [
+            { "value": "square", "label": "Square" },
+            { "value": "circle", "label": "Circle" },
+            { "value": "diamond", "label": "Diamond" }
+          ] },
+          { "id": "pixelPerfect", "type": "toggle", "label": "Pixel perfect", "default": false }
+        ]
+      }
+    ]
+  }
+}

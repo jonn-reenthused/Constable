@@ -1,0 +1,70 @@
+{
+  "id": "constable.retouch",
+  "name": "Retouch",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Clone stamp, smudge, blur, sharpen and dodge/burn brushes.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "clonestamp",
+        "name": "Clone Stamp",
+        "icon": "stamp",
+        "shortcut": "S",
+        "group": "3-retouch",
+        "order": 10,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 5 },
+          { "id": "sample", "type": "dropdown", "label": "Sample", "default": "layer", "options": [
+            { "value": "layer", "label": "Current layer" },
+            { "value": "merged", "label": "All layers" }
+          ] }
+        ]
+      },
+      {
+        "id": "smudge",
+        "name": "Smudge",
+        "icon": "smudge",
+        "group": "3-retouch",
+        "order": 20,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 5 },
+          { "id": "strength", "type": "slider", "label": "Strength", "min": 1, "max": 100, "default": 50 }
+        ]
+      },
+      {
+        "id": "blurbrush",
+        "name": "Blur",
+        "icon": "blur",
+        "group": "3-retouch",
+        "order": 30,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 5 },
+          { "id": "strength", "type": "slider", "label": "Strength", "min": 1, "max": 100, "default": 50 },
+          { "id": "mode", "type": "dropdown", "label": "Mode", "default": "blur", "options": [
+            { "value": "blur", "label": "Blur" },
+            { "value": "sharpen", "label": "Sharpen" }
+          ] }
+        ]
+      },
+      {
+        "id": "dodgeburn",
+        "name": "Dodge / Burn",
+        "icon": "dodge",
+        "shortcut": "O",
+        "group": "3-retouch",
+        "order": 40,
+        "options": [
+          { "id": "size", "type": "slider", "label": "Size", "min": 1, "max": 64, "default": 9 },
+          { "id": "strength", "type": "slider", "label": "Strength", "min": 1, "max": 100, "default": 30 },
+          { "id": "mode", "type": "dropdown", "label": "Mode", "default": "dodge", "options": [
+            { "value": "dodge", "label": "Dodge (lighten)" },
+            { "value": "burn", "label": "Burn (darken)" }
+          ] }
+        ]
+      }
+    ]
+  }
+}

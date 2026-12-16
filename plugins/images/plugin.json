@@ -1,0 +1,308 @@
+{
+  "id": "constable.images",
+  "name": "Standard Image Formats",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Open and export PNG, GIF, BMP, JPEG, WebP, TGA, ICO, TIFF, PSD and Netpbm files.",
+  "author": "Constable",
+  "contributes": {
+    "importers": [
+      {
+        "id": "import.png",
+        "name": "PNG image",
+        "extensions": [
+          "png",
+          "apng"
+        ]
+      },
+      {
+        "id": "import.gif",
+        "name": "GIF image",
+        "extensions": [
+          "gif"
+        ]
+      },
+      {
+        "id": "import.bmp",
+        "name": "Bitmap",
+        "extensions": [
+          "bmp"
+        ]
+      },
+      {
+        "id": "import.jpeg",
+        "name": "JPEG image",
+        "extensions": [
+          "jpg",
+          "jpeg"
+        ]
+      },
+      {
+        "id": "import.webp",
+        "name": "WebP image",
+        "extensions": [
+          "webp"
+        ]
+      },
+      {
+        "id": "import.tga",
+        "name": "Targa",
+        "extensions": [
+          "tga"
+        ]
+      },
+      {
+        "id": "import.ico",
+        "name": "Windows icon",
+        "extensions": [
+          "ico",
+          "cur"
+        ]
+      },
+      {
+        "id": "import.tiff",
+        "name": "TIFF image",
+        "extensions": [
+          "tif",
+          "tiff"
+        ]
+      },
+      {
+        "id": "import.psd",
+        "name": "Photoshop (flattened)",
+        "extensions": [
+          "psd"
+        ]
+      },
+      {
+        "id": "import.pnm",
+        "name": "Netpbm",
+        "extensions": [
+          "pnm",
+          "pbm",
+          "pgm",
+          "ppm"
+        ]
+      }
+    ],
+    "exporters": [
+      {
+        "id": "export.png",
+        "name": "PNG image",
+        "extensions": [
+          "png"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          },
+          {
+            "id": "frames",
+            "type": "dropdown",
+            "label": "Frames",
+            "default": "current",
+            "options": [
+              {
+                "value": "current",
+                "label": "Current frame"
+              },
+              {
+                "value": "all",
+                "label": "All frames (animated)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "export.gif",
+        "name": "Animated GIF",
+        "extensions": [
+          "gif"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          },
+          {
+            "id": "frames",
+            "type": "dropdown",
+            "label": "Frames",
+            "default": "all",
+            "options": [
+              {
+                "value": "current",
+                "label": "Current frame"
+              },
+              {
+                "value": "all",
+                "label": "All frames (animated)"
+              }
+            ]
+          },
+          {
+            "id": "loop",
+            "type": "number",
+            "label": "Loop count (0 = forever)",
+            "min": 0,
+            "max": 1000,
+            "default": 0
+          }
+        ]
+      },
+      {
+        "id": "export.bmp",
+        "name": "Bitmap",
+        "extensions": [
+          "bmp"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          }
+        ]
+      },
+      {
+        "id": "export.jpeg",
+        "name": "JPEG image",
+        "extensions": [
+          "jpg",
+          "jpeg"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          },
+          {
+            "id": "quality",
+            "type": "slider",
+            "label": "Quality",
+            "min": 1,
+            "max": 100,
+            "default": 92
+          },
+          {
+            "id": "background",
+            "type": "color",
+            "label": "Background",
+            "default": 4294967295
+          }
+        ]
+      },
+      {
+        "id": "export.webp",
+        "name": "WebP image",
+        "extensions": [
+          "webp"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          },
+          {
+            "id": "frames",
+            "type": "dropdown",
+            "label": "Frames",
+            "default": "current",
+            "options": [
+              {
+                "value": "current",
+                "label": "Current frame"
+              },
+              {
+                "value": "all",
+                "label": "All frames (animated)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "export.tga",
+        "name": "Targa",
+        "extensions": [
+          "tga"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          }
+        ]
+      },
+      {
+        "id": "export.ico",
+        "name": "Windows icon",
+        "extensions": [
+          "ico"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          }
+        ]
+      },
+      {
+        "id": "export.tiff",
+        "name": "TIFF image",
+        "extensions": [
+          "tiff",
+          "tif"
+        ],
+        "options": [
+          {
+            "id": "scale",
+            "type": "number",
+            "label": "Scale",
+            "min": 1,
+            "max": 32,
+            "default": 1,
+            "suffix": "x"
+          }
+        ]
+      }
+    ]
+  }
+}

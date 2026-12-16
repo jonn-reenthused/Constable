@@ -1,0 +1,38 @@
+{
+  "id": "constable.pen",
+  "name": "Pen",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Bezier pen and path editing on vector layers, rasterised pixel-perfect.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "pen",
+        "name": "Pen",
+        "icon": "pen",
+        "shortcut": "P",
+        "group": "3-vector",
+        "order": 10,
+        "options": [
+          { "id": "width", "type": "slider", "label": "Stroke width", "min": 0, "max": 16, "default": 1 },
+          { "id": "fill", "type": "toggle", "label": "Fill closed paths (secondary colour)", "default": false }
+        ]
+      },
+      {
+        "id": "pen.edit",
+        "name": "Edit Paths",
+        "icon": "path_edit",
+        "shortcut": "A",
+        "group": "3-vector",
+        "order": 20,
+        "options": []
+      }
+    ],
+    "commands": [
+      { "id": "vector.newLayer", "name": "New Vector Layer", "menu": "Layer", "order": 20 },
+      { "id": "vector.rasterize", "name": "Rasterize Vector Layer", "menu": "Layer", "order": 21 }
+    ]
+  }
+}

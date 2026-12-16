@@ -1,0 +1,14 @@
+{
+  "id": "constable.quickmask",
+  "name": "Quick Mask",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Paint the selection as a red overlay: strokes write mask coverage instead of pixels; exiting converts the mask back to a selection.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      { "id": "quickmask.toggle", "name": "Quick Mask", "menu": "Select", "shortcut": "Q", "order": 50 }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "constable.texttool",
+  "name": "Text",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Text tool: click on the canvas, type in the dialog, and the text is stamped in the current colour using a pixel font.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "text",
+        "name": "Text",
+        "icon": "text",
+        "shortcut": "T",
+        "group": "1-draw",
+        "order": 36,
+        "options": [
+          { "id": "scale", "type": "slider", "label": "Size", "min": 1, "max": 8, "default": 1 },
+          { "id": "spacing", "type": "slider", "label": "Spacing", "min": 0, "max": 8, "default": 1 }
+        ]
+      }
+    ]
+  }
+}

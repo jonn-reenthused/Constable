@@ -1,0 +1,27 @@
+{
+  "id": "constable.animation",
+  "name": "Animation",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Frame timeline, playback (loop, ping-pong, once) and onion skinning.",
+  "author": "Constable",
+  "contributes": {
+    "panels": [
+      { "id": "timeline", "name": "Timeline", "location": "bottom", "icon": "movie" }
+    ],
+    "commands": [
+      { "id": "anim.play", "name": "Play / Pause", "menu": "Frame", "shortcut": "Alt+Enter", "order": 1 },
+      { "id": "anim.next", "name": "Next Frame", "menu": "Frame", "shortcut": ".", "order": 2 },
+      { "id": "anim.prev", "name": "Previous Frame", "menu": "Frame", "shortcut": ",", "order": 3 },
+      { "id": "anim.first", "name": "First Frame", "menu": "Frame", "shortcut": "Home", "order": 4 },
+      { "id": "anim.last", "name": "Last Frame", "menu": "Frame", "shortcut": "End", "order": 5 },
+      { "id": "anim.add", "name": "New Empty Frame", "menu": "Frame", "shortcut": "Alt+N", "order": 10 },
+      { "id": "anim.duplicate", "name": "Duplicate Frame", "menu": "Frame", "shortcut": "Alt+D", "order": 11 },
+      { "id": "anim.delete", "name": "Delete Frame", "menu": "Frame", "shortcut": "Alt+Backspace", "order": 12 },
+      { "id": "anim.moveLeft", "name": "Move Frame Left", "menu": "Frame", "order": 13 },
+      { "id": "anim.moveRight", "name": "Move Frame Right", "menu": "Frame", "order": 14 },
+      { "id": "anim.onion", "name": "Toggle Onion Skin", "menu": "Frame", "shortcut": "Alt+O", "order": 20 }
+    ]
+  }
+}

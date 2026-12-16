@@ -1,0 +1,394 @@
+{
+  "id": "constable.select",
+  "name": "Selection",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Rectangle, ellipse, polygon, lasso, magic wand and colour selection; move, clipboard and crop.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "select.rect",
+        "name": "Rectangle Select",
+        "icon": "select_rect",
+        "shortcut": "M",
+        "group": "0-select",
+        "order": 10,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select.ellipse",
+        "name": "Ellipse Select",
+        "icon": "select_ellipse",
+        "shortcut": "Shift+M",
+        "group": "0-select",
+        "order": 20,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select.polygon",
+        "name": "Polygon Select",
+        "icon": "select_polygon",
+        "group": "0-select",
+        "order": 30,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select.lasso",
+        "name": "Lasso",
+        "icon": "lasso",
+        "shortcut": "Q",
+        "group": "0-select",
+        "order": 40,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select.wand",
+        "name": "Magic Wand",
+        "icon": "wand",
+        "shortcut": "W",
+        "group": "0-select",
+        "order": 50,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          },
+          {
+            "id": "tolerance",
+            "type": "slider",
+            "label": "Tolerance",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "suffix": "%"
+          },
+          {
+            "id": "diagonal",
+            "type": "toggle",
+            "label": "Diagonal neighbours",
+            "default": false
+          },
+          {
+            "id": "sample",
+            "type": "dropdown",
+            "label": "Sample",
+            "default": "layer",
+            "options": [
+              {
+                "value": "layer",
+                "label": "Current layer"
+              },
+              {
+                "value": "merged",
+                "label": "All visible layers"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "select.color",
+        "name": "Select Colour",
+        "icon": "color_select",
+        "shortcut": "Shift+W",
+        "group": "0-select",
+        "order": 60,
+        "options": [
+          {
+            "id": "mode",
+            "type": "dropdown",
+            "label": "Mode",
+            "default": "replace",
+            "options": [
+              {
+                "value": "replace",
+                "label": "Replace"
+              },
+              {
+                "value": "add",
+                "label": "Add"
+              },
+              {
+                "value": "subtract",
+                "label": "Subtract"
+              },
+              {
+                "value": "intersect",
+                "label": "Intersect"
+              }
+            ]
+          },
+          {
+            "id": "tolerance",
+            "type": "slider",
+            "label": "Tolerance",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "suffix": "%"
+          },
+          {
+            "id": "sample",
+            "type": "dropdown",
+            "label": "Sample",
+            "default": "layer",
+            "options": [
+              {
+                "value": "layer",
+                "label": "Current layer"
+              },
+              {
+                "value": "merged",
+                "label": "All visible layers"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "move",
+        "name": "Move",
+        "icon": "move",
+        "shortcut": "V",
+        "group": "0-select",
+        "order": 0,
+        "options": []
+      }
+    ],
+    "commands": [
+      {
+        "id": "select.all",
+        "name": "Select All",
+        "menu": "Select",
+        "shortcut": "Mod+A",
+        "order": 10
+      },
+      {
+        "id": "select.none",
+        "name": "Deselect",
+        "menu": "Select",
+        "shortcut": "Mod+D",
+        "order": 20
+      },
+      {
+        "id": "select.invert",
+        "name": "Invert Selection",
+        "menu": "Select",
+        "shortcut": "Mod+Shift+I",
+        "order": 30
+      },
+      {
+        "id": "select.grow",
+        "name": "Grow…",
+        "menu": "Select",
+        "order": 14
+      },
+      {
+        "id": "select.shrink",
+        "name": "Contract…",
+        "menu": "Select",
+        "order": 15
+      },
+      {
+        "id": "select.border",
+        "name": "Border…",
+        "menu": "Select",
+        "order": 16
+      },
+      {
+        "id": "select.feather",
+        "name": "Feather…",
+        "menu": "Select",
+        "order": 17
+      },
+      {
+        "id": "select.layer",
+        "name": "Select Layer Content",
+        "menu": "Select",
+        "order": 40
+      },
+      {
+        "id": "edit.cut",
+        "name": "Cut",
+        "menu": "Edit",
+        "shortcut": "Mod+X",
+        "order": 30
+      },
+      {
+        "id": "edit.copy",
+        "name": "Copy",
+        "menu": "Edit",
+        "shortcut": "Mod+C",
+        "order": 31
+      },
+      {
+        "id": "edit.copyMerged",
+        "name": "Copy Merged",
+        "menu": "Edit",
+        "shortcut": "Mod+Shift+C",
+        "order": 32
+      },
+      {
+        "id": "edit.paste",
+        "name": "Paste",
+        "menu": "Edit",
+        "shortcut": "Mod+V",
+        "order": 33
+      },
+      {
+        "id": "edit.pasteLayer",
+        "name": "Paste as New Layer",
+        "menu": "Edit",
+        "shortcut": "Mod+Shift+V",
+        "order": 34
+      },
+      {
+        "id": "edit.delete",
+        "name": "Delete",
+        "menu": "Edit",
+        "shortcut": "Delete",
+        "order": 35
+      },
+      {
+        "id": "edit.flipH",
+        "name": "Flip Horizontal",
+        "menu": "Edit",
+        "order": 40
+      },
+      {
+        "id": "edit.flipV",
+        "name": "Flip Vertical",
+        "menu": "Edit",
+        "order": 41
+      },
+      {
+        "id": "image.crop",
+        "name": "Crop to Selection",
+        "menu": "Image",
+        "order": 10
+      }
+    ]
+  }
+}

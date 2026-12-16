@@ -1,0 +1,24 @@
+name: constable
+description: "Constable - a pixel art and vector editor with a Lua plugin system."
+publish_to: 'none'
+version: 0.1.0+1
+resolution: workspace
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter:
+    sdk: flutter
+  constable_core:
+  constable_script:
+  file_selector: ^1.0.3
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/plugins/
+    - assets/art/

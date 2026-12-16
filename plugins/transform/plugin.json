@@ -1,0 +1,30 @@
+{
+  "id": "constable.transform",
+  "name": "Transform",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Free transform: scale, rotate and move the selection (or layer) with on-canvas handles.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "transform",
+        "name": "Transform",
+        "icon": "transform",
+        "shortcut": "T",
+        "group": "1-draw",
+        "order": 45,
+        "options": [
+          { "id": "filter", "type": "dropdown", "label": "Filter", "default": "nearest", "options": [
+            { "value": "nearest", "label": "Nearest" },
+            { "value": "bilinear", "label": "Bilinear" }
+          ] }
+        ]
+      }
+    ],
+    "commands": [
+      { "id": "edit.transform", "name": "Free Transform", "menu": "Edit", "shortcut": "Mod+T", "order": 30 }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "constable.svg",
+  "name": "SVG Export",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Export vector layers as SVG paths and pixel layers as crisp rectangles.",
+  "author": "Constable",
+  "contributes": {
+    "exporters": [
+      { "id": "export.svg", "name": "SVG", "extensions": ["svg"], "options": [
+        { "id": "scale", "type": "number", "label": "Scale", "min": 1, "max": 64, "default": 1, "suffix": "x" },
+        { "id": "pixels", "type": "toggle", "label": "Include pixel layers", "default": true }
+      ] }
+    ]
+  }
+}

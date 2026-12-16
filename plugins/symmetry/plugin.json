@@ -1,0 +1,17 @@
+{
+  "id": "constable.symmetry",
+  "name": "Symmetry",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Mirror painting across a vertical, horizontal or both axes.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      { "id": "symmetry.x", "name": "Vertical Axis", "menu": "Symmetry", "order": 1 },
+      { "id": "symmetry.y", "name": "Horizontal Axis", "menu": "Symmetry", "order": 2 },
+      { "id": "symmetry.both", "name": "Both Axes", "menu": "Symmetry", "order": 3 },
+      { "id": "symmetry.off", "name": "Off", "menu": "Symmetry", "order": 4 }
+    ]
+  }
+}

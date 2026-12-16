@@ -1,0 +1,145 @@
+{
+  "id": "constable.filters",
+  "name": "Filters",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Standard image filters: blur, sharpen, noise, pixelate, edges, emboss and colour adjustments.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      {
+        "id": "filter.invert",
+        "name": "Invert",
+        "menu": "Filters",
+        "shortcut": "Mod+I",
+        "order": 1
+      },
+      {
+        "id": "filter.desaturate",
+        "name": "Desaturate",
+        "menu": "Filters",
+        "shortcut": "Mod+Shift+U",
+        "order": 2
+      },
+      {
+        "id": "filter.sepia",
+        "name": "Sepia",
+        "menu": "Filters",
+        "order": 3
+      },
+      {
+        "id": "filter.brightness",
+        "name": "Brightness/Contrast\u2026",
+        "menu": "Filters",
+        "order": 4
+      },
+      {
+        "id": "filter.hueSat",
+        "name": "Hue/Saturation\u2026",
+        "menu": "Filters",
+        "shortcut": "Mod+U",
+        "order": 5
+      },
+      {
+        "id": "filter.threshold",
+        "name": "Threshold\u2026",
+        "menu": "Filters",
+        "order": 6
+      },
+      {
+        "id": "filter.posterize",
+        "name": "Posterize\u2026",
+        "menu": "Filters",
+        "order": 7
+      },
+      {
+        "id": "filter.gaussian",
+        "name": "Gaussian Blur\u2026",
+        "menu": "Filters",
+        "order": 20
+      },
+      {
+        "id": "filter.box",
+        "name": "Box Blur",
+        "menu": "Filters",
+        "order": 21
+      },
+      {
+        "id": "filter.motion",
+        "name": "Motion Blur\u2026",
+        "menu": "Filters",
+        "order": 22
+      },
+      {
+        "id": "filter.sharpen",
+        "name": "Sharpen",
+        "menu": "Filters",
+        "order": 30
+      },
+      {
+        "id": "filter.unsharp",
+        "name": "Unsharp Mask\u2026",
+        "menu": "Filters",
+        "order": 31
+      },
+      {
+        "id": "filter.edges",
+        "name": "Find Edges",
+        "menu": "Filters",
+        "order": 40
+      },
+      {
+        "id": "filter.emboss",
+        "name": "Emboss",
+        "menu": "Filters",
+        "order": 41
+      },
+      {
+        "id": "filter.noise",
+        "name": "Add Noise\u2026",
+        "menu": "Filters",
+        "order": 50
+      },
+      {
+        "id": "filter.despeckle",
+        "name": "Despeckle",
+        "menu": "Filters",
+        "order": 51
+      },
+      {
+        "id": "filter.pixelate",
+        "name": "Pixelate\u2026",
+        "menu": "Filters",
+        "order": 60
+      },
+      {
+        "id": "filter.levels",
+        "name": "Levels\u2026",
+        "menu": "Filters",
+        "shortcut": "Mod+L",
+        "order": 8
+      },
+      {
+        "id": "filter.curves",
+        "name": "Curves\u2026",
+        "menu": "Filters",
+        "shortcut": "Mod+M",
+        "order": 9
+      },
+      {
+        "id": "filter.colorBalance",
+        "name": "Color Balance\u2026",
+        "menu": "Filters",
+        "shortcut": "Mod+B",
+        "order": 10
+      },
+      {
+        "id": "filter.replaceColor",
+        "name": "Replace Color\u2026",
+        "menu": "Filters",
+        "order": 11
+      }
+    ]
+  }
+}

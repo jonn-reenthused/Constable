@@ -1,0 +1,19 @@
+{
+  "id": "example.raw",
+  "name": "Raw RGBA",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Example format plugin: reads/writes raw RGBA frames with a 4-byte header.",
+  "contributes": {
+    "importers": [
+      { "id": "raw", "name": "Raw RGBA image", "extensions": ["raw"], "priority": 0 }
+    ],
+    "exporters": [
+      { "id": "raw", "name": "Raw RGBA image", "extensions": ["raw"],
+        "options": [
+          { "id": "allFrames", "type": "toggle", "label": "Export every frame", "default": false }
+        ] }
+    ]
+  }
+}

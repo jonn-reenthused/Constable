@@ -1,0 +1,15 @@
+{
+  "id": "constable.zxspectrum",
+  "name": "ZX Spectrum",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Converts the active layer to ZX Spectrum constraints: the 15-colour palette with at most two colours sharing one brightness per 8×8 attribute cell.",
+  "author": "Constable",
+  "contributes": {
+    "commands": [
+      { "id": "zx.convert", "name": "Convert to ZX Spectrum…", "menu": "Filters", "order": 200 },
+      { "id": "zx.grid",    "name": "Show Attribute Cells",    "menu": "Filters", "order": 201 }
+    ]
+  }
+}

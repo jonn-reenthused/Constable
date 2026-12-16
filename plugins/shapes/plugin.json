@@ -1,0 +1,150 @@
+{
+  "id": "constable.shapes",
+  "name": "Shapes",
+  "version": "1.0.0",
+  "apiVersion": "^1.0.0",
+  "main": "main.lua",
+  "description": "Line, rectangle, ellipse and polygon tools. Draws pixels on pixel layers and editable paths on vector layers.",
+  "author": "Constable",
+  "contributes": {
+    "tools": [
+      {
+        "id": "shape.line",
+        "name": "Line",
+        "icon": "line",
+        "shortcut": "L",
+        "group": "2-shape",
+        "order": 10,
+        "options": [
+          {
+            "id": "thickness",
+            "type": "slider",
+            "label": "Thickness",
+            "min": 1,
+            "max": 32,
+            "default": 1
+          },
+          {
+            "id": "pixelPerfect",
+            "type": "toggle",
+            "label": "Pixel perfect",
+            "default": true
+          }
+        ]
+      },
+      {
+        "id": "shape.rect",
+        "name": "Rectangle",
+        "icon": "rect",
+        "shortcut": "U",
+        "group": "2-shape",
+        "order": 20,
+        "options": [
+          {
+            "id": "style",
+            "type": "dropdown",
+            "label": "Style",
+            "default": "outline",
+            "options": [
+              {
+                "value": "outline",
+                "label": "Outline"
+              },
+              {
+                "value": "filled",
+                "label": "Filled"
+              },
+              {
+                "value": "both",
+                "label": "Outline + secondary fill"
+              }
+            ]
+          },
+          {
+            "id": "thickness",
+            "type": "slider",
+            "label": "Thickness",
+            "min": 1,
+            "max": 32,
+            "default": 1
+          }
+        ]
+      },
+      {
+        "id": "shape.ellipse",
+        "name": "Ellipse",
+        "icon": "ellipse",
+        "shortcut": "O",
+        "group": "2-shape",
+        "order": 30,
+        "options": [
+          {
+            "id": "style",
+            "type": "dropdown",
+            "label": "Style",
+            "default": "outline",
+            "options": [
+              {
+                "value": "outline",
+                "label": "Outline"
+              },
+              {
+                "value": "filled",
+                "label": "Filled"
+              },
+              {
+                "value": "both",
+                "label": "Outline + secondary fill"
+              }
+            ]
+          },
+          {
+            "id": "thickness",
+            "type": "slider",
+            "label": "Thickness",
+            "min": 1,
+            "max": 32,
+            "default": 1
+          }
+        ]
+      },
+      {
+        "id": "shape.polygon",
+        "name": "Polygon",
+        "icon": "polygon",
+        "group": "2-shape",
+        "order": 40,
+        "options": [
+          {
+            "id": "style",
+            "type": "dropdown",
+            "label": "Style",
+            "default": "outline",
+            "options": [
+              {
+                "value": "outline",
+                "label": "Outline"
+              },
+              {
+                "value": "filled",
+                "label": "Filled"
+              },
+              {
+                "value": "both",
+                "label": "Outline + secondary fill"
+              }
+            ]
+          },
+          {
+            "id": "thickness",
+            "type": "slider",
+            "label": "Thickness",
+            "min": 1,
+            "max": 32,
+            "default": 1
+          }
+        ]
+      }
+    ]
+  }
+}
