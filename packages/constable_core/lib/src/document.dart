@@ -351,7 +351,7 @@ class Document {
         final t = src.text;
         if (t != null) {
           final r = textRasterizer?.call(t) ?? BitmapFont.renderSpec(t);
-          if (r != null) _compositeBuffer(buf, r, t.x.round(), t.y.round(), top.opacity, top.blendMode);
+          _compositeBuffer(buf, r, t.x.round(), t.y.round(), top.opacity, top.blendMode);
         }
         dst.image.writeBuffer(buf);
       }
@@ -477,7 +477,7 @@ class Document {
       final t = c.text;
       if (t != null && t.runs.isNotEmpty) {
         final buf = textRasterizer?.call(t) ?? BitmapFont.renderSpec(t);
-        if (buf != null && buf.width > 0 && buf.height > 0) {
+        if (buf.width > 0 && buf.height > 0) {
           _compositeBuffer(out, buf, t.x.round(), t.y.round(), l.opacity, l.blendMode);
         }
       }
