@@ -150,55 +150,72 @@ void main() {
   });
 
   group('text tool', () {
-    test('creates a vector layer with glyph outline paths and text meta', () {
+    test('opens the editor and commits a text layer with runs meta', () {
       final host = bundledHost(width: 64, height: 32);
       final doc = host.activeDocument!;
-      doc.primaryColor = 0xFFFF0000;
-      host.dialogResponder =
-          (r) => {...r.values, 'text': 'A', 'scale': 1, 'spacing': 1, 'lineSpacing': 2};
+      host.richTextResponder = (r) => {
+            'x': r.x,
+            'y': r.y,
+            'runs': [
+              {'text': 'A', 'size': 8, 'bold': false, 'italic': false, 'color': 0xFFFF0000},
+            ],
+          };
       host.plugins.selectTool('text');
       host.plugins.pointerDown(ToolEvent(x: 4.5, y: 8.5));
       expect(doc.layers.length, 2);
       final layer = doc.layers[1];
-      expect(layer.type, LayerType.vector);
+      expect(layer.type, LayerType.pixel);
       expect(layer.name, 'A');
-      expect(layer.meta['text'], 'A');
+      expect(layer.meta['type'], 'constable.text');
       expect(layer.meta['x'], 4);
       expect(layer.meta['y'], 8);
+      expect((layer.meta['runs'] as List).first['text'], 'A');
+      // pixels were rasterized into the layer's cel
       final cel = doc.cel(layer.id, doc.activeFrame.id);
-      expect(cel.paths, isNotEmpty);
-      expect(cel.paths.every((p) => p.closed && p.fillColor == 0xFFFF0000 && p.strokeColor == null),
-          isTrue);
+      var painted = 0;
+      for (var y = 0; y < cel.image.height; y++) {
+        for (var x = 0; x < cel.image.width; x++) {
+          if (cel.image.get(x, y) != 0) painted++;
+        }
+      }
+      expect(painted, greaterThan(0));
       expectNoErrors(host);
     });
 
-    test('clicking a text layer re-edits it in place', () {
+    test('the edit request hides the source layer and prefills its runs', () {
       final host = bundledHost(width: 64, height: 32);
       final doc = host.activeDocument!;
-      host.dialogResponder =
-          (r) => {...r.values, 'text': 'AB', 'scale': 1, 'spacing': 1, 'lineSpacing': 2};
+      host.richTextResponder =
+          (r) => {'x': r.x, 'y': r.y, 'runs': [{'text': 'AB', 'size': 8, 'color': 0xFFFFFFFF}]};
       host.plugins.selectTool('text');
       host.plugins.pointerDown(ToolEvent(x: 4.5, y: 8.5));
-      final pathsBefore = doc.layers[1].meta['text'];
-      expect(pathsBefore, 'AB');
-      // second click on the text layer edits, not a new layer
-      host.dialogResponder =
-          (r) => {...r.values, 'text': 'CD', 'scale': 2, 'spacing': 1, 'lineSpacing': 2};
+      // second click on the text layer: edit request carries the layer index
+      // and its stored runs
+      TextEditRequest? seen;
+      host.richTextResponder = (r) {
+        seen = r;
+        return {'x': r.x, 'y': r.y + 4, 'runs': r.runs};
+      };
       host.plugins.pointerDown(ToolEvent(x: 40.5, y: 24.5));
-      expect(doc.layers.length, 2);
-      expect(doc.layers[1].meta['text'], 'CD');
-      expect(doc.layers[1].meta['scale'], 2);
-      expect(doc.layers[1].meta['x'], 4); // position preserved
-      expect(doc.layers[1].meta['y'], 8);
+      expect(seen!.layerIndex, 1);
+      expect((seen!.runs.first['text']), 'AB');
+      expect(doc.layers.length, 2); // edited in place, no new layer
+      expect(doc.layers[1].meta['y'], 12); // moved to new y
       expectNoErrors(host);
     });
 
-    test('empty text stamps nothing and cancel paints nothing', () {
+    test('cancel and empty text leave the document untouched', () {
       final host = bundledHost(width: 32, height: 16);
-      host.dialogResponder = (r) => {...r.values, 'text': ''};
+      host.richTextResponder = (r) => {
+            'x': r.x,
+            'y': r.y,
+            'runs': [
+              {'text': ''}
+            ],
+          };
       host.plugins.selectTool('text');
       host.plugins.pointerDown(ToolEvent(x: 1.5, y: 1.5));
-      host.dialogResponder = (r) => null;
+      host.richTextResponder = (r) => null;
       host.plugins.pointerDown(ToolEvent(x: 2.5, y: 2.5));
       expect(host.activeDocument!.layers.length, 1);
       expectNoErrors(host);
@@ -206,11 +223,13 @@ void main() {
 
     test('layer meta survives serialization', () {
       final d = Document(width: 8, height: 8);
-      d.layers[0].meta['text'] = 'hi';
-      d.layers[0].meta['scale'] = 2;
+      d.layers[0].meta['type'] = 'constable.text';
+      d.layers[0].meta['runs'] = [
+        {'text': 'hi', 'size': 8, 'bold': true}
+      ];
       final back = Layer.fromJson(d.layers[0].toJson());
-      expect(back.meta['text'], 'hi');
-      expect(back.meta['scale'], 2);
+      expect(back.meta['type'], 'constable.text');
+      expect((back.meta['runs'] as List).first['bold'], isTrue);
     });
   });
 

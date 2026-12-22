@@ -114,6 +114,18 @@ class HostApi {
               },
           ];
         },
+        'rasterize': (List<Object?> a) {
+          final runs = _runs(a.arg(0));
+          final cb = retain(a.fn(1, 'callback'));
+          host.rasterizeText(runs, (buf) {
+            manager.runGuarded(
+                inst, 'rasterize', () => cb.call([buf == null ? null : imageObj(buf)]));
+            cb.release();
+            manager.commitOpenTransactions();
+            host.requestRepaint();
+          });
+          return null;
+        },
       },
       'io': _io(),
       'codec': _codec(),
@@ -150,6 +162,20 @@ class HostApi {
   }
 
   static int _toInt(Object? v) => v is num ? v.floor() : 0;
+
+  /// Normalizes Lua run tables into plain maps for [TextRun] consumers.
+  static List<TextRun> _runs(Object? v) => [
+        for (final r in (v as List? ?? const []))
+          if (r is Map)
+            {
+              'text': (r['text'] ?? '').toString(),
+              if (r['font'] != null) 'font': r['font'].toString(),
+              'size': r['size'] is num ? (r['size'] as num).toDouble() : 8.0,
+              'bold': r['bold'] == true,
+              'italic': r['italic'] == true,
+              if (r['color'] is num) 'color': (r['color'] as num).toInt(),
+            }
+      ];
 
   static List<IPoint> _ipts(List<Object?> flat) => [
         for (var i = 0; i + 1 < flat.length; i += 2) (x: _toInt(flat[i]), y: _toInt(flat[i + 1]))
@@ -1149,6 +1175,23 @@ class HostApi {
         },
         'saveFile': (List<Object?> a) {
           host.saveFile(ByteString.toBytes(a.str(0, 'bytes')), a.str(1, 'name', 'untitled'));
+          return null;
+        },
+        'textEditor': (List<Object?> a) {
+          final spec = a.table(0, 'spec');
+          final cb = retain(a.fn(1, 'callback'));
+          host.editRichText(TextEditRequest(
+            x: spec.numOr('x', 0).toDouble(),
+            y: spec.numOr('y', 0).toDouble(),
+            runs: _runs(spec['runs']),
+            layerIndex: spec['layer'] is num ? _toInt(spec['layer']) - 1 : null,
+            onDone: (result) {
+              manager.runGuarded(inst, 'textEditor', () => cb.call([result]));
+              cb.release();
+              manager.commitOpenTransactions();
+              host.requestRepaint();
+            },
+          ));
           return null;
         },
       };

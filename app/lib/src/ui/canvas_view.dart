@@ -12,6 +12,7 @@ import '../app_state.dart';
 import '../document_view.dart';
 import 'raster_cache.dart';
 import 'schema_form.dart';
+import 'text_overlay.dart';
 
 /// The interactive drawing surface for one document.
 class CanvasView extends StatefulWidget {
@@ -208,17 +209,26 @@ class _CanvasViewState extends State<CanvasView> {
           onPointerSignal: _onSignal,
           onPointerPanZoomUpdate: _onPanZoomUpdate,
           child: ClipRect(
-            child: CustomPaint(
-              size: _size,
-              painter: _CanvasPainter(
-                view: view,
-                plugins: plugins,
-                cache: _cache,
-                ants: _ants,
-                repaint: Listenable.merge([widget.app.repaint, view, _cache, _ants]),
-                background: Theme.of(context).colorScheme.surfaceContainerLowest,
+            child: Stack(children: [
+              CustomPaint(
+                size: _size,
+                painter: _CanvasPainter(
+                  view: view,
+                  plugins: plugins,
+                  cache: _cache,
+                  ants: _ants,
+                  repaint: Listenable.merge([widget.app.repaint, view, _cache, _ants]),
+                  background: Theme.of(context).colorScheme.surfaceContainerLowest,
+                ),
               ),
-            ),
+              if (widget.app.textEdit != null)
+                ListenableBuilder(
+                  listenable: Listenable.merge([widget.app, view]),
+                  builder: (_, _) => widget.app.textEdit == null
+                      ? const SizedBox.shrink()
+                      : TextBoxOverlay(app: widget.app, view: view),
+                ),
+            ]),
           ),
         ),
       );

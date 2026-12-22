@@ -1,11 +1,19 @@
--- Text tool: creates a *vector* text layer (one filled rect path per
--- glyph run), so the text stays re-editable and re-scalable. Clicking an
--- existing text layer re-opens the dialog with its stored parameters.
--- Left button paints in the primary colour, right button secondary.
+-- Text tool: click the canvas to open a movable, editable rich-text box.
+-- Committing rasterizes the styled runs onto a layer whose meta stores the
+-- source text and position, so it stays re-editable and re-scalable
+-- non-destructively. Left button seeds the primary colour, right button the
+-- secondary. Clicking an existing text layer re-opens the editor.
 local constable = require("constable")
 
 local function isTextLayer(layer)
-  return layer.type == "vector" and layer.meta and layer.meta.text ~= nil
+  return layer and layer.meta and layer.meta.type == "constable.text"
+end
+
+local function layerName(runs)
+  local text = ""
+  for _, r in ipairs(runs) do text = text .. (r.text or "") end
+  text = text:gsub("\n", " "):gsub("^%s+", ""):gsub("%s+$", "")
+  return text ~= "" and text:sub(1, 24) or "Text"
 end
 
 return {
@@ -14,61 +22,46 @@ return {
       onPointerDown = function(e)
         local d = constable.app.activeDocument()
         if not d then return end
-        local px, py = math.floor(e.fx), math.floor(e.fy)
 
-        -- re-editing an existing text layer prefills its stored params
         local layer = d:layer()
         local editing = isTextLayer(layer)
-        local meta = editing and layer.meta or {}
+        local meta = editing and layer.meta or nil
 
-        constable.ui.dialog({
-          title = editing and "Edit Text" or "Text",
-          fields = {
-            { id = "text", type = "text", label = "Text", width = 320 },
-            { id = "scale", type = "slider", label = "Size", min = 1, max = 8 },
-            { id = "spacing", type = "slider", label = "Spacing", min = 0, max = 8 },
-            { id = "lineSpacing", type = "slider", label = "Line spacing", min = 0, max = 8 },
-          },
-          values = {
-            text = meta.text or "",
-            scale = meta.scale or e.options.scale or 1,
-            spacing = meta.spacing or e.options.spacing or 1,
-            lineSpacing = meta.lineSpacing or 2,
+        constable.ui.textEditor({
+          x = (meta and meta.x) or math.floor(e.fx),
+          y = (meta and meta.y) or math.floor(e.fy),
+          layer = editing and layer.index or nil,
+          runs = (meta and meta.runs) or {
+            { text = "", size = 8, color = e.color },
           },
         }, function(res)
-          if not res or res.text == "" then return end
-          local x = editing and (meta.x or 0) or px
-          local y = editing and (meta.y or 0) or py
-          local paths = constable.text.outline(res.text:gsub("\\n", "\n"), {
-            x = x, y = y,
-            scale = res.scale,
-            spacing = res.spacing,
-            lineSpacing = res.lineSpacing,
-            color = e.color,
-          })
-          constable.tools.setOption("text", "scale", res.scale)
-          constable.tools.setOption("text", "spacing", res.spacing)
-
-          constable.history.transaction("Text", function()
-            local idx
-            if editing then
-              idx = layer.index
-              d:cel():setPaths(paths)
-            else
-              idx = d:addLayer {
-                name = res.text:sub(1, 24),
-                type = "vector",
-              }
-              d:cel():setPaths(paths)
-            end
-            d:updateLayer(idx, { meta = {
-              text = res.text,
-              scale = res.scale,
-              spacing = res.spacing,
-              lineSpacing = res.lineSpacing,
-              x = x,
-              y = y,
-            } })
+          if not res then return end
+          local blank = true
+          for _, r in ipairs(res.runs or {}) do
+            if (r.text or "") ~= "" then blank = false end
+          end
+          if blank then return end
+          constable.text.rasterize(res.runs, function(img)
+            if not img then return end
+            constable.history.transaction("Text", function()
+              local idx
+              if editing then
+                idx = layer.index
+                local cel = d:cel()
+                cel:clear()
+                cel:put(img, math.floor(res.x), math.floor(res.y))
+              else
+                idx = d:addLayer { name = layerName(res.runs) }
+                d:setActiveLayer(idx)
+                d:cel():put(img, math.floor(res.x), math.floor(res.y))
+              end
+              d:updateLayer(idx, { meta = {
+                type = "constable.text",
+                x = res.x,
+                y = res.y,
+                runs = res.runs,
+              } })
+            end)
           end)
         end)
       end,

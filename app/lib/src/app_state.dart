@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:constable_core/constable_core.dart';
 import 'package:constable_script/constable_script.dart';
@@ -182,6 +183,74 @@ class AppState extends ChangeNotifier implements HostContext {
 
   @override
   void saveFile(Uint8List bytes, String name) => saveBytes(bytes, name);
+
+  /// The live canvas rich-text editing session, if any. [CanvasView]
+  /// renders a [TextBoxOverlay] for it.
+  TextEditRequest? textEdit;
+  Layer? _textEditHidden;
+  Document? _textEditDoc;
+
+  @override
+  void editRichText(TextEditRequest request) {
+    final doc = activeDocument;
+    _textEditHidden = null;
+    _textEditDoc = doc;
+    final li = request.layerIndex;
+    if (doc != null && li != null && li >= 0 && li < doc.layers.length) {
+      final l = doc.layers[li];
+      if (l.visible) {
+        l.visible = false;
+        doc.notify(const StructureChanged());
+        _textEditHidden = l;
+      }
+    }
+    textEdit = request;
+    notifyListeners();
+  }
+
+  /// Ends the current text-edit session, restoring any hidden layer and
+  /// reporting [result] (`{x, y, runs}` on commit, null on cancel).
+  void finishTextEdit(Map<String, Object?>? result) {
+    final req = textEdit;
+    if (req == null) return;
+    textEdit = null;
+    final hidden = _textEditHidden;
+    _textEditHidden = null;
+    if (hidden != null && !hidden.visible) {
+      hidden.visible = true;
+      _textEditDoc?.notify(const StructureChanged());
+    }
+    _textEditDoc = null;
+    notifyListeners();
+    req.onDone(result);
+  }
+
+  @override
+  void rasterizeText(List<TextRun> runs, void Function(PixelBuffer? image) onDone) async {
+    final span = TextSpan(children: [
+      for (final r in runs)
+        TextSpan(
+          text: (r['text'] ?? '').toString(),
+          style: TextStyle(
+            fontFamily: r['font']?.toString(),
+            fontSize: (r['size'] as num?)?.toDouble() ?? 8,
+            fontWeight: r['bold'] == true ? FontWeight.bold : FontWeight.normal,
+            fontStyle: r['italic'] == true ? FontStyle.italic : FontStyle.normal,
+            color: Color((r['color'] as num?)?.toInt() ?? 0xFFFFFFFF),
+            height: 1.0,
+          ),
+        ),
+    ]);
+    final tp = TextPainter(text: span, textDirection: TextDirection.ltr)..layout();
+    final w = tp.width.ceil(), h = tp.height.ceil();
+    if (w <= 0 || h <= 0) return onDone(null);
+    final rec = ui.PictureRecorder();
+    tp.paint(Canvas(rec), Offset.zero);
+    final img = await rec.endRecording().toImage(w, h);
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    img.dispose();
+    onDone(bytes == null ? null : PixelBuffer.fromRgbaBytes(w, h, bytes.buffer.asUint8List()));
+  }
 
   /// Saves bytes with a native save dialog, or downloads them on the web.
   Future<bool> saveBytes(Uint8List bytes, String name, {String? path}) async {

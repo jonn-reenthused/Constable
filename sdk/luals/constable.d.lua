@@ -553,7 +553,19 @@ constable.text = {
   ---@param opts? ConstableTextOptions @plus optional x,y origin
   ---@return table[] @path tables consumable by cel:setPaths()
   outline = function(s, opts) end,
+  ---Renders styled text runs into an image (async; the app uses real fonts).
+  ---@param runs TextRun[] @{text, font?, size?, bold?, italic?, color?}
+  ---@param callback fun(image: ConstableImage|nil) @nil when empty/unrenderable
+  rasterize = function(runs, callback) end,
 }
+
+---@class TextRun
+---@field text string
+---@field font? string @e.g. 'sans-serif'|'serif'|'monospace'
+---@field size? number @in document pixels, default 8
+---@field bold? boolean
+---@field italic? boolean
+---@field color? color
 
 constable.raster = {
   ---@return integer[] flat {x,y,...}
@@ -674,6 +686,13 @@ constable.ui = {
   ---@param bytes bytes
   ---@param suggestedName? string
   saveFile = function(bytes, suggestedName) end,
+  ---Opens the interactive canvas rich-text editor: a movable, editable box
+  ---at (x, y) in document coordinates holding styled runs. `layer` (1-based)
+  ---optionally hides that layer while editing. The callback receives
+  ---{x, y, runs} on commit or nil on cancel.
+  ---@param spec {x: number, y: number, layer?: integer, runs: TextRun[]}
+  ---@param callback fun(result: {x: number, y: number, runs: TextRun[]}|nil)
+  textEditor = function(spec, callback) end,
 }
 
 constable.settings = {
