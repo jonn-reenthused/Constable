@@ -1,13 +1,15 @@
+import 'bitmap_font.dart';
 import 'blend.dart';
 import 'color.dart';
 import 'geometry.dart';
 import 'history.dart';
 import 'mask.dart';
 import 'pixel_buffer.dart';
+import 'text_spec.dart';
 import 'tiled_image.dart';
 import 'vector.dart';
 
-enum LayerType { pixel, vector }
+enum LayerType { pixel, vector, text }
 
 class Layer {
   final String id;
@@ -80,6 +82,9 @@ class Frame {
 class Cel {
   final TiledImage image;
   final List<VectorPath> paths;
+
+  /// Text-layer content: positioned styled runs rendered at composite time.
+  TextSpec? text;
   TiledImage? _vectorCache;
   int _vectorVersion = 0;
   int _cacheVersion = -1;
@@ -88,9 +93,9 @@ class Cel {
       : image = TiledImage(width, height),
         paths = [];
 
-  Cel._(this.image, this.paths);
+  Cel._(this.image, this.paths, [this.text]);
 
-  Cel clone() => Cel._(image.clone(), [for (final p in paths) p.clone()]);
+  Cel clone() => Cel._(image.clone(), [for (final p in paths) p.clone()], text?.clone());
 
   int get vectorVersion => _vectorVersion;
   void markVectorsChanged() {
@@ -328,7 +333,9 @@ class Document {
       _structural('Layer properties', () => update(layers[index]));
 
   /// Merges the layer at [index] down into the layer below (lower index).
-  void mergeDown(int index, {void Function(VectorPath, TiledImage)? vectorRasterizer}) {
+  void mergeDown(int index,
+      {void Function(VectorPath, TiledImage)? vectorRasterizer,
+      PixelBuffer? Function(TextSpec)? textRasterizer}) {
     if (index <= 0 || index >= layers.length) return;
     _structural('Merge down', () {
       final top = layers[index], below = layers[index - 1];
@@ -340,6 +347,11 @@ class Document {
         _drawBlended(buf, src.image.toBuffer(), top.opacity, top.blendMode);
         if (src.paths.isNotEmpty && vectorRasterizer != null) {
           _drawBlended(buf, src.vectorRaster(vectorRasterizer).toBuffer(), top.opacity, top.blendMode);
+        }
+        final t = src.text;
+        if (t != null) {
+          final r = textRasterizer?.call(t) ?? BitmapFont.renderSpec(t);
+          if (r != null) _compositeBuffer(buf, r, t.x.round(), t.y.round(), top.opacity, top.blendMode);
         }
         dst.image.writeBuffer(buf);
       }
@@ -403,6 +415,9 @@ class Document {
                 ..outY += offsetY;
             }
           }
+          c.text
+            ?..x += offsetX
+            ..y += offsetY;
           c.markVectorsChanged();
         }
         _selection = null;
@@ -441,8 +456,13 @@ class Document {
 
   // ---- convenience ----
   /// Composites all visible layers of [frameIndex] (or the active frame).
+  ///
+  /// Text cels render through [textRasterizer]; when it is null or returns
+  /// null the cel falls back to [BitmapFont.renderSpec] so headless callers
+  /// still get a depiction.
   PixelBuffer composite({int? frameIndex, Set<String>? onlyLayers, bool includeHidden = false,
-      void Function(VectorPath, TiledImage)? vectorRasterizer}) {
+      void Function(VectorPath, TiledImage)? vectorRasterizer,
+      PixelBuffer? Function(TextSpec)? textRasterizer}) {
     final frame = frames[(frameIndex ?? activeFrameIndex).clamp(0, frames.length - 1)];
     final out = PixelBuffer(_width, _height);
     for (final l in layers) {
@@ -453,6 +473,13 @@ class Document {
       _compositeImage(out, c.image, l.opacity, l.blendMode);
       if (c.paths.isNotEmpty && vectorRasterizer != null) {
         _compositeImage(out, c.vectorRaster(vectorRasterizer), l.opacity, l.blendMode);
+      }
+      final t = c.text;
+      if (t != null && t.runs.isNotEmpty) {
+        final buf = textRasterizer?.call(t) ?? BitmapFont.renderSpec(t);
+        if (buf != null && buf.width > 0 && buf.height > 0) {
+          _compositeBuffer(out, buf, t.x.round(), t.y.round(), l.opacity, l.blendMode);
+        }
       }
     }
     return out;
@@ -475,6 +502,24 @@ class Document {
           final i = py * w + px;
           out.data[i] = BlendModes.apply(blend, out.data[i], c, opacity);
         }
+      }
+    }
+  }
+
+  /// Blends a free-standing buffer into [out] at offset ([dx], [dy]).
+  static void _compositeBuffer(
+      PixelBuffer out, PixelBuffer src, int dx, int dy, int opacity, String mode) {
+    final blend = BlendModes.mode(mode) ?? Rgba.blend;
+    for (var y = 0; y < src.height; y++) {
+      final py = dy + y;
+      if (py < 0 || py >= out.height) continue;
+      for (var x = 0; x < src.width; x++) {
+        final px = dx + x;
+        if (px < 0 || px >= out.width) continue;
+        final c = src.data[y * src.width + x];
+        if (c >>> 24 == 0) continue;
+        final i = py * out.width + px;
+        out.data[i] = BlendModes.apply(blend, out.data[i], c, opacity);
       }
     }
   }

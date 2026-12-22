@@ -359,6 +359,9 @@ class _ShellState extends State<Shell> {
 
   // --------------------------------------------------------------- keyboard
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    // The canvas text editor owns the keyboard while a session is open;
+    // typed characters must not trigger tool shortcuts or space-pan.
+    if (app.textEdit != null) return KeyEventResult.ignored;
     if (e.logicalKey == LogicalKeyboardKey.space) {
       if (e is KeyDownEvent) _space = true;
       if (e is KeyUpEvent) _space = false;

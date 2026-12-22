@@ -326,7 +326,11 @@ class HostApi {
         final d = self(a);
         final o = a.table(1, 'options', optional: true);
         final idx = o['index'] is num ? _toInt(o['index']) - 1 : null;
-        final type = o['type'] == 'vector' ? LayerType.vector : LayerType.pixel;
+        final type = switch (o['type']) {
+          'vector' => LayerType.vector,
+          'text' => LayerType.text,
+          _ => LayerType.pixel,
+        };
         d.addLayer(name: o.strOr('name'), type: type, index: idx);
         return d.activeLayerIndex + 1;
       },
@@ -632,7 +636,27 @@ class HostApi {
         });
         return null;
       },
-      'isEmpty': (a) => self(a).cel.image.isEmpty && self(a).cel.paths.isEmpty,
+      // text layers
+      'text': (a) {
+        final t = self(a).cel.text;
+        return t == null
+            ? null
+            : {
+                'x': t.x,
+                'y': t.y,
+                'runs': [for (final r in t.runs) r.toJson()],
+              };
+      },
+      'setText': (a) {
+        final c = self(a);
+        _checkEditable(c);
+        final spec = a.arg(1) == null
+            ? null
+            : TextSpec.fromJson((_plain(a.arg(1)) as Map).cast<String, Object?>());
+        editPaths(c, (cel) => cel.text = spec);
+        return null;
+      },
+      'isEmpty': (a) => self(a).cel.image.isEmpty && self(a).cel.paths.isEmpty && self(a).cel.text == null,
       'bounds': (a) {
         final img = self(a).cel.image;
         final m = Mask(img.width, img.height);

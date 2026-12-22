@@ -27,9 +27,11 @@ class RichTextRun {
 
   RichTextRun clone() => RichTextRun(text, font: font, size: size, bold: bold, italic: italic, color: color);
 
-  TextStyle get style => TextStyle(
+  /// [scale] multiplies the font size for display (canvas zoom) without
+  /// touching the stored document-pixel size.
+  TextStyle style([double scale = 1]) => TextStyle(
         fontFamily: font,
-        fontSize: size,
+        fontSize: size * scale,
         fontWeight: bold ? FontWeight.bold : FontWeight.normal,
         fontStyle: italic ? FontStyle.italic : FontStyle.normal,
         color: Color(color),
@@ -60,6 +62,9 @@ class RichTextRun {
 class RichTextController extends TextEditingController {
   final List<RichTextRun> runs;
   String _styled;
+
+  /// Multiplies run font sizes when building spans (canvas zoom display).
+  double displayScale = 1;
 
   RichTextController(List<RichTextRun> initial)
       : runs = initial.isEmpty ? [RichTextRun('')] : initial,
@@ -216,7 +221,7 @@ class RichTextController extends TextEditingController {
       {required BuildContext context, TextStyle? style, required bool withComposing}) {
     return TextSpan(
         style: style,
-        children: [for (final r in runs) TextSpan(text: r.text, style: r.style)]);
+        children: [for (final r in runs) TextSpan(text: r.text, style: r.style(displayScale))]);
   }
 }
 
@@ -274,17 +279,18 @@ class _TextBoxOverlayState extends State<TextBoxOverlay> {
   Widget build(BuildContext context) {
     final view = widget.view;
     final zoom = view.zoom;
+    _ctrl.displayScale = zoom;
     final top = view.pan + Offset(_req.x, _req.y) * zoom;
-    const toolbarH = 34.0;
+    const toolbarH = 40.0;
 
-    // Measure the styled text in *document* pixels.
+    // Measure the styled text in screen pixels (displayScale already applied).
     final tp = TextPainter(
       text: _ctrl.buildTextSpan(context: context, style: null, withComposing: false),
       textDirection: TextDirection.ltr,
     )..layout();
-    final pad = 4 / zoom;
-    final boxW = math.max(tp.width + 2 * pad, 64 / zoom);
-    final boxH = math.max(tp.height + 2 * pad, 24 / zoom);
+    const pad = 6.0;
+    final boxW = math.max(tp.width + 2 * pad, 64.0);
+    final boxH = math.max(tp.height + 2 * pad, 24.0);
 
     return CallbackShortcuts(
       bindings: {
@@ -301,27 +307,23 @@ class _TextBoxOverlayState extends State<TextBoxOverlay> {
           left: top.dx,
           top: math.max(4.0, top.dy - toolbarH),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _toolbar(top.dy - toolbarH < 0),
-            Transform.scale(
-              scale: zoom,
-              alignment: Alignment.topLeft,
-              child: Container(
-                width: boxW,
-                height: boxH,
-                padding: EdgeInsets.all(pad),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  border: Border.all(color: const Color(0xFF4FC3F7), width: 1.5 / zoom),
-                ),
-                child: EditableText(
-                  controller: _ctrl,
-                  focusNode: _focus,
-                  autofocus: true,
-                  maxLines: null,
-                  style: _current.style,
-                  cursorColor: Colors.white,
-                  backgroundCursorColor: Colors.white24,
-                ),
+            _toolbar(),
+            Container(
+              width: boxW,
+              height: boxH,
+              padding: const EdgeInsets.all(pad),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                border: Border.all(color: const Color(0xFF4FC3F7), width: 1.5),
+              ),
+              child: TextField(
+                controller: _ctrl,
+                focusNode: _focus,
+                autofocus: true,
+                maxLines: null,
+                decoration: const InputDecoration.collapsed(hintText: null),
+                style: _current.style(zoom),
+                cursorColor: Colors.white,
               ),
             ),
           ]),
@@ -330,7 +332,7 @@ class _TextBoxOverlayState extends State<TextBoxOverlay> {
     );
   }
 
-  Widget _toolbar(bool below) {
+  Widget _toolbar() {
     return Container(
       height: 34,
       margin: const EdgeInsets.only(bottom: 4),

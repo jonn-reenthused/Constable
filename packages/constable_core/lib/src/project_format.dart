@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 
 import 'codec.dart';
 import 'document.dart';
+import 'text_spec.dart';
 import 'vector.dart';
 
 /// Native `.constable` project format: a zip containing `document.json`,
@@ -27,6 +28,7 @@ abstract final class ProjectFormat {
         entry['image'] = name;
       }
       if (cel.paths.isNotEmpty) entry['paths'] = [for (final p in cel.paths) p.toJson()];
+      if (cel.text != null) entry['text'] = cel.text!.toJson();
       if (entry.length > 2) cels.add(entry);
     }
     final json = {
@@ -82,6 +84,7 @@ abstract final class ProjectFormat {
       for (final p in (m['paths'] as List? ?? const [])) {
         cel.paths.add(VectorPath.fromJson((p as Map).cast()));
       }
+      if (m['text'] is Map) cel.text = TextSpec.fromJson((m['text'] as Map).cast());
       if (cel.paths.isNotEmpty) cel.markVectorsChanged();
     }
     doc.activeLayerIndex = (j['activeLayer'] as int? ?? 0).clamp(0, doc.layers.length - 1);

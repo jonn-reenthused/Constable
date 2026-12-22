@@ -13,5 +13,6 @@ export 'src/kernels.dart';
 export 'src/mask.dart';
 export 'src/pixel_buffer.dart';
 export 'src/project_format.dart';
+export 'src/text_spec.dart';
 export 'src/tiled_image.dart';
 export 'src/vector.dart';

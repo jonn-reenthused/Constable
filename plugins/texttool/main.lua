@@ -1,12 +1,13 @@
 -- Text tool: click the canvas to open a movable, editable rich-text box.
--- Committing rasterizes the styled runs onto a layer whose meta stores the
--- source text and position, so it stays re-editable and re-scalable
--- non-destructively. Left button seeds the primary colour, right button the
--- secondary. Clicking an existing text layer re-opens the editor.
+-- Committing stores the styled runs on a dedicated "text" layer, which the
+-- compositor renders on demand — so the text stays crisp at any scale,
+-- re-editable non-destructively, and transforms with the document.
+-- Clicking a text layer re-opens the editor prefilled; the layer is hidden
+-- while its edit session is open.
 local constable = require("constable")
 
 local function isTextLayer(layer)
-  return layer and layer.meta and layer.meta.type == "constable.text"
+  return layer and layer.type == "text"
 end
 
 local function layerName(runs)
@@ -25,13 +26,13 @@ return {
 
         local layer = d:layer()
         local editing = isTextLayer(layer)
-        local meta = editing and layer.meta or nil
+        local spec = editing and d:cel():text() or nil
 
         constable.ui.textEditor({
-          x = (meta and meta.x) or math.floor(e.fx),
-          y = (meta and meta.y) or math.floor(e.fy),
+          x = (spec and spec.x) or math.floor(e.fx),
+          y = (spec and spec.y) or math.floor(e.fy),
           layer = editing and layer.index or nil,
-          runs = (meta and meta.runs) or {
+          runs = (spec and spec.runs) or {
             { text = "", size = 8, color = e.color },
           },
         }, function(res)
@@ -41,27 +42,15 @@ return {
             if (r.text or "") ~= "" then blank = false end
           end
           if blank then return end
-          constable.text.rasterize(res.runs, function(img)
-            if not img then return end
-            constable.history.transaction("Text", function()
-              local idx
-              if editing then
-                idx = layer.index
-                local cel = d:cel()
-                cel:clear()
-                cel:put(img, math.floor(res.x), math.floor(res.y))
-              else
-                idx = d:addLayer { name = layerName(res.runs) }
-                d:setActiveLayer(idx)
-                d:cel():put(img, math.floor(res.x), math.floor(res.y))
-              end
-              d:updateLayer(idx, { meta = {
-                type = "constable.text",
-                x = res.x,
-                y = res.y,
-                runs = res.runs,
-              } })
-            end)
+          constable.history.transaction("Text", function()
+            local idx
+            if editing then
+              idx = layer.index
+            else
+              idx = d:addLayer { name = layerName(res.runs), type = "text" }
+              d:setActiveLayer(idx)
+            end
+            d:cel():setText { x = res.x, y = res.y, runs = res.runs }
           end)
         end)
       end,

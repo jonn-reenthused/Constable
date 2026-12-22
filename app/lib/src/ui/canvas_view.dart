@@ -194,23 +194,26 @@ class _CanvasViewState extends State<CanvasView> {
           if (!view.fitted) view.fit(_size);
         });
       }
+      // A pointer that opened a text session never delivers its up to the
+      // Listener (the overlay swallows it), so drop the stale tracking.
+      if (widget.app.textEdit != null) _toolPointer = null;
       return MouseRegion(
         cursor: _cursor,
         onExit: (_) {
           view.cursor = null;
           widget.app.requestRepaint();
         },
-        child: Listener(
-          onPointerDown: _onDown,
-          onPointerMove: _onMove,
-          onPointerUp: _onUp,
-          onPointerCancel: _onCancel,
-          onPointerHover: _onHover,
-          onPointerSignal: _onSignal,
-          onPointerPanZoomUpdate: _onPanZoomUpdate,
-          child: ClipRect(
-            child: Stack(children: [
-              CustomPaint(
+        child: Stack(children: [
+          Listener(
+            onPointerDown: _onDown,
+            onPointerMove: _onMove,
+            onPointerUp: _onUp,
+            onPointerCancel: _onCancel,
+            onPointerHover: _onHover,
+            onPointerSignal: _onSignal,
+            onPointerPanZoomUpdate: _onPanZoomUpdate,
+            child: ClipRect(
+              child: CustomPaint(
                 size: _size,
                 painter: _CanvasPainter(
                   view: view,
@@ -221,16 +224,18 @@ class _CanvasViewState extends State<CanvasView> {
                   background: Theme.of(context).colorScheme.surfaceContainerLowest,
                 ),
               ),
-              if (widget.app.textEdit != null)
-                ListenableBuilder(
-                  listenable: Listenable.merge([widget.app, view]),
-                  builder: (_, _) => widget.app.textEdit == null
-                      ? const SizedBox.shrink()
-                      : TextBoxOverlay(app: widget.app, view: view),
-                ),
-            ]),
+            ),
           ),
-        ),
+          // Above the Listener: while a text session is open, taps in the
+          // overlay must not reach tool pointer dispatch.
+          if (widget.app.textEdit != null)
+            ListenableBuilder(
+              listenable: Listenable.merge([widget.app, view]),
+              builder: (_, _) => widget.app.textEdit == null
+                  ? const SizedBox.shrink()
+                  : TextBoxOverlay(app: widget.app, view: view),
+            ),
+        ]),
       );
     });
   }
@@ -396,7 +401,10 @@ class _CanvasPainter extends CustomPainter {
         if (frameIndex < 0 || frameIndex >= doc.frames.length) return;
         final f = doc.frames[frameIndex];
         final img = cache.get('frame:${identityHashCode(doc)}:${f.id}:${view.version}',
-            () => doc.composite(frameIndex: frameIndex, vectorRasterizer: Kernels.rasterizePath));
+            () => doc.composite(
+                frameIndex: frameIndex,
+                vectorRasterizer: Kernels.rasterizePath,
+                textRasterizer: view.textRasterizer));
         if (img != null) {
           final paint = Paint()
             ..filterQuality = FilterQuality.none

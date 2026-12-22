@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'pixel_buffer.dart';
+import 'text_spec.dart';
 import 'vector.dart';
 
 /// 8×8 monochrome bitmap font covering ASCII 32–127.
@@ -154,6 +155,28 @@ abstract final class BitmapFont {
         gx += advance;
       }
       gy += lineH;
+    }
+    return out;
+  }
+
+  /// Fallback renderer for a [TextSpec]: renders each run with this bitmap
+  /// font (font/bold/italic ignored, size mapped to integer scale, colour
+  /// applied) and lays the runs out in a row. Used when a host cannot
+  /// rasterize real fonts.
+  static PixelBuffer renderSpec(TextSpec spec) {
+    final parts = <PixelBuffer>[];
+    for (final r in spec.runs) {
+      if (r.text.isEmpty) continue;
+      parts.add(render(r.text, scale: (r.size / 8).ceil(), color: r.color));
+    }
+    if (parts.isEmpty) return PixelBuffer(0, 0);
+    final w = parts.fold<int>(0, (s, p) => s + p.width);
+    final h = parts.fold<int>(0, (s, p) => p.height > s ? p.height : s);
+    final out = PixelBuffer(w, h);
+    var x = 0;
+    for (final p in parts) {
+      out.drawOver(p, x, 0);
+      x += p.width;
     }
     return out;
   }

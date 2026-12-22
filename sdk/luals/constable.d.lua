@@ -43,7 +43,7 @@
 ---@field index integer
 ---@field id string
 ---@field name string
----@field type 'pixel'|'vector'
+---@field type 'pixel'|'vector'|'text'
 ---@field visible boolean
 ---@field locked boolean
 ---@field opacity integer @0-255
@@ -78,7 +78,7 @@ function Document:layers() end
 function Document:activeLayerIndex() end
 ---@param i integer
 function Document:setActiveLayer(i) end
----@param opts? {index?: integer, name?: string, type?: 'pixel'|'vector'}
+---@param opts? {index?: integer, name?: string, type?: 'pixel'|'vector'|'text'}
 ---@return integer new active layer index
 function Document:addLayer(opts) end
 ---@param i integer
@@ -92,7 +92,7 @@ function Document:duplicateLayer(i) end
 ---@param i integer
 function Document:mergeDown(i) end
 ---@param i integer
----@param props {name?: string, visible?: boolean, locked?: boolean, opacity?: integer, blendMode?: string, type?: 'pixel'|'vector'}
+---@param props {name?: string, visible?: boolean, locked?: boolean, opacity?: integer, blendMode?: string, type?: 'pixel'|'vector'|'text'}
 function Document:updateLayer(i, props) end
 
 ---@return integer
@@ -227,6 +227,12 @@ function Cel:updatePath(id, p) end
 function Cel:removePath(id) end
 ---@param ps ConstablePath[]
 function Cel:setPaths(ps) end
+---@return {x: number, y: number, runs: TextRun[]}|nil @text-layer content
+function Cel:text() end
+---Sets or clears the text-layer content. Renders at composite time, so the
+---text stays re-editable and crisp at any scale.
+---@param spec? {x: number, y: number, runs: TextRun[]}
+function Cel:setText(spec) end
 ---@param x number
 ---@param y number
 ---@param tolerance? number

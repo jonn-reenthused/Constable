@@ -73,9 +73,26 @@ class AppState extends ChangeNotifier implements HostContext {
   @override
   List<Document> get documents => [for (final v in views) v.doc];
 
+  /// Cache of rasterized text-layer specs, filled asynchronously. A miss
+  /// schedules a render and the affected view re-invalidates when it lands.
+  final Map<String, PixelBuffer?> _textCache = {};
+  final Set<String> _textPending = {};
+
   @override
   void openDocument(Document doc) {
-    final v = DocumentView(doc);
+    late final DocumentView v;
+    v = DocumentView(doc, textRasterizer: (spec) {
+      final key = jsonEncode(spec.toJson());
+      if (_textCache.containsKey(key)) return _textCache[key];
+      if (_textPending.add(key)) {
+        rasterizeText([for (final r in spec.runs) r.toJson()], (buf) {
+          _textCache[key] = buf;
+          _textPending.remove(key);
+          v.invalidate();
+        });
+      }
+      return null;
+    });
     v.addListener(_onViewChange);
     views.add(v);
     _setActive(views.length - 1);
@@ -192,6 +209,7 @@ class AppState extends ChangeNotifier implements HostContext {
 
   @override
   void editRichText(TextEditRequest request) {
+    if (textEdit != null) finishTextEdit(null);
     final doc = activeDocument;
     _textEditHidden = null;
     _textEditDoc = doc;

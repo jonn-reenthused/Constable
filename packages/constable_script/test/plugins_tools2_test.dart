@@ -150,7 +150,7 @@ void main() {
   });
 
   group('text tool', () {
-    test('opens the editor and commits a text layer with runs meta', () {
+    test('commits a text layer whose spec renders in the composite', () {
       final host = bundledHost(width: 64, height: 32);
       final doc = host.activeDocument!;
       host.richTextResponder = (r) => {
@@ -164,19 +164,18 @@ void main() {
       host.plugins.pointerDown(ToolEvent(x: 4.5, y: 8.5));
       expect(doc.layers.length, 2);
       final layer = doc.layers[1];
-      expect(layer.type, LayerType.pixel);
+      expect(layer.type, LayerType.text);
       expect(layer.name, 'A');
-      expect(layer.meta['type'], 'constable.text');
-      expect(layer.meta['x'], 4);
-      expect(layer.meta['y'], 8);
-      expect((layer.meta['runs'] as List).first['text'], 'A');
-      // pixels were rasterized into the layer's cel
       final cel = doc.cel(layer.id, doc.activeFrame.id);
+      expect(cel.text, isNotNull);
+      expect(cel.text!.x, 4);
+      expect(cel.text!.y, 8);
+      expect(cel.text!.runs.first.text, 'A');
+      // the composite renders the spec via the fallback rasterizer
+      final comp = doc.composite();
       var painted = 0;
-      for (var y = 0; y < cel.image.height; y++) {
-        for (var x = 0; x < cel.image.width; x++) {
-          if (cel.image.get(x, y) != 0) painted++;
-        }
+      for (final c in comp.data) {
+        if (c >>> 24 != 0) painted++;
       }
       expect(painted, greaterThan(0));
       expectNoErrors(host);
@@ -198,9 +197,9 @@ void main() {
       };
       host.plugins.pointerDown(ToolEvent(x: 40.5, y: 24.5));
       expect(seen!.layerIndex, 1);
-      expect((seen!.runs.first['text']), 'AB');
+      expect(seen!.runs.first['text'], 'AB');
       expect(doc.layers.length, 2); // edited in place, no new layer
-      expect(doc.layers[1].meta['y'], 12); // moved to new y
+      expect(doc.cel(doc.layers[1].id, doc.activeFrame.id).text!.y, 12); // moved
       expectNoErrors(host);
     });
 
@@ -221,15 +220,20 @@ void main() {
       expectNoErrors(host);
     });
 
-    test('layer meta survives serialization', () {
+    test('text specs serialize with the cel', () {
       final d = Document(width: 8, height: 8);
-      d.layers[0].meta['type'] = 'constable.text';
-      d.layers[0].meta['runs'] = [
-        {'text': 'hi', 'size': 8, 'bold': true}
-      ];
-      final back = Layer.fromJson(d.layers[0].toJson());
-      expect(back.meta['type'], 'constable.text');
-      expect((back.meta['runs'] as List).first['bold'], isTrue);
+      final cel = d.cel(d.layers[0].id, d.frames[0].id);
+      cel.text = TextSpec(x: 2, y: 3, runs: [
+        TextSpanSpec('hi', size: 12, bold: true, color: 0xFF00FF00),
+      ]);
+      final clone = cel.clone();
+      expect(clone.text!.x, 2);
+      expect(clone.text!.runs.first.bold, isTrue);
+      expect(clone.text!.runs.first.color, 0xFF00FF00);
+      // json round trip
+      final back = TextSpec.fromJson(cel.text!.toJson());
+      expect(back.plainText, 'hi');
+      expect(back.runs.first.size, 12);
     });
   });
 

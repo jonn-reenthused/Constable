@@ -7,6 +7,10 @@ import 'package:flutter/widgets.dart';
 /// Per-document view state and the cached composite image.
 class DocumentView extends ChangeNotifier {
   final Document doc;
+
+  /// Renders text-layer specs into pixels for compositing. May return null
+  /// while a raster is being prepared (the caller re-invalidates then).
+  final PixelBuffer? Function(TextSpec spec)? textRasterizer;
   double zoom = 8;
   Offset pan = Offset.zero;
   bool fitted = false;
@@ -17,7 +21,7 @@ class DocumentView extends ChangeNotifier {
   Offset? cursor;
   int version = 0;
 
-  DocumentView(this.doc) {
+  DocumentView(this.doc, {this.textRasterizer}) {
     doc.addListener(_onChange);
     invalidate();
   }
@@ -39,7 +43,8 @@ class DocumentView extends ChangeNotifier {
     if (_rendering || !_dirty) return;
     _rendering = true;
     _dirty = false;
-    final buf = doc.composite(vectorRasterizer: Kernels.rasterizePath);
+    final buf = doc.composite(
+        vectorRasterizer: Kernels.rasterizePath, textRasterizer: textRasterizer);
     ui.decodeImageFromPixels(buf.toPremultipliedRgbaBytes(), buf.width, buf.height, ui.PixelFormat.rgba8888, (img) {
       _pending?.dispose();
       final old = image;

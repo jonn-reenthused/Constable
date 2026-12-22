@@ -115,26 +115,10 @@ class HeadlessHost implements HostContext {
 
   @override
   void rasterizeText(List<TextRun> runs, void Function(PixelBuffer? image) onDone) {
-    // Headless approximation: bitmap-font render per run, laid out in a row.
-    final parts = <PixelBuffer>[];
-    for (final r in runs) {
-      final text = (r['text'] ?? '').toString();
-      if (text.isEmpty) continue;
-      final size = r['size'] is num ? r['size'] as num : 8;
-      parts.add(BitmapFont.render(text,
-          scale: (size / 8).ceil().clamp(1, 64),
-          color: r['color'] is num ? (r['color'] as num).toInt() : 0xFFFFFFFF));
-    }
-    if (parts.isEmpty) return onDone(null);
-    final w = parts.fold<int>(0, (s, p) => s + p.width);
-    final h = parts.fold<int>(0, (s, p) => p.height > s ? p.height : s);
-    final out = PixelBuffer(w, h);
-    var x = 0;
-    for (final p in parts) {
-      out.drawOver(p, x, 0);
-      x += p.width;
-    }
-    onDone(out);
+    // Headless approximation: the bitmap-font fallback used by composite().
+    final spec = TextSpec(runs: [for (final r in runs) TextSpanSpec.fromJson(r)]);
+    final buf = BitmapFont.renderSpec(spec);
+    onDone(buf.width == 0 ? null : buf);
   }
 
   @override
