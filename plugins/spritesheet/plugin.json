@@ -34,7 +34,7 @@
       ] }
     ],
     "commands": [
-      { "id": "spritesheet.import", "name": "Import Sprite Sheet…", "menu": "File", "order": 50 }
+      { "id": "spritesheet.import", "name": "Import Sprite Sheet…", "menu": "File", "order": 50, "requiresDocument": false }
     ]
   }
 }

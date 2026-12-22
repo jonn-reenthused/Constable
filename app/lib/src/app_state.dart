@@ -168,11 +168,16 @@ class AppState extends ChangeNotifier implements HostContext {
 
   @override
   void pickFile(List<String> extensions, void Function(Uint8List? bytes, String? name) onPicked) async {
-    final file = await openFile(acceptedTypeGroups: [
-      XTypeGroup(label: 'Files', extensions: extensions.isEmpty ? null : extensions),
-    ]);
-    if (file == null) return onPicked(null, null);
-    onPicked(await file.readAsBytes(), file.name);
+    try {
+      final file = await openFile(acceptedTypeGroups: [
+        XTypeGroup(label: 'Files', extensions: extensions.isEmpty ? null : extensions),
+      ]);
+      if (file == null) return onPicked(null, null);
+      onPicked(await file.readAsBytes(), file.name);
+    } catch (err) {
+      notify('Open failed: $err');
+      onPicked(null, null);
+    }
   }
 
   @override

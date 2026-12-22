@@ -344,7 +344,12 @@ class _ShellState extends State<Shell> {
                   item(b.label, b.shortcut, b.action),
               if ((builtins[menu]?.isNotEmpty ?? false) && commands.any((c) => c.meta.menu == menu)) const Divider(),
               for (final c in commands.where((c) => c.meta.menu == menu))
-                item(c.meta.name, c.meta.shortcut, hasDoc ? () => app.plugins.runCommand(c.id) : null),
+                item(
+                    c.meta.name,
+                    c.meta.shortcut,
+                    hasDoc || !c.meta.requiresDocument
+                        ? () => app.plugins.runCommand(c.id)
+                        : null),
             ],
             child: Text(menu),
           ),
@@ -387,12 +392,11 @@ class _ShellState extends State<Shell> {
       app.redo();
       return KeyEventResult.handled;
     }
-    if (app.activeDocument != null) {
-      for (final c in app.plugins.commands) {
-        if (KeyShortcut.parse(c.meta.shortcut)?.matches(e) == true) {
-          app.plugins.runCommand(c.id);
-          return KeyEventResult.handled;
-        }
+    for (final c in app.plugins.commands) {
+      if ((app.activeDocument != null || !c.meta.requiresDocument) &&
+          KeyShortcut.parse(c.meta.shortcut)?.matches(e) == true) {
+        app.plugins.runCommand(c.id);
+        return KeyEventResult.handled;
       }
     }
     for (final t in app.plugins.tools) {

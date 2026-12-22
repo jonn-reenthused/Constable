@@ -45,6 +45,10 @@ class CommandContribution extends Contribution {
   String? get menu => raw['menu'] as String?;
   String? get shortcut => raw['shortcut'] as String?;
   int get order => raw['order'] as int? ?? 100;
+
+  /// Whether the command is disabled when no document is open. Importers
+  /// and other document-creating commands set this to false.
+  bool get requiresDocument => raw['requiresDocument'] as bool? ?? true;
 }
 
 class FormatContribution extends Contribution {
